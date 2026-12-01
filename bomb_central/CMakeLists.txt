@@ -41,6 +41,7 @@ target_include_directories(central PRIVATE
 target_link_libraries(central
     pico_stdlib
     pico_cyw43_arch_lwip_threadsafe_background
+    pico_bootsel_via_double_reset
 )
 
 pico_enable_stdio_usb(central 1)
