@@ -24,14 +24,8 @@ static const uint8_t FONT[10] = {
 
 volatile bool pressed = false;
 
-// triggered by button press (ignores bounces within 200 ms)
+// triggered by button press
 void gpio_callback(uint gpio, uint32_t event_mask) {
-    // static uint64_t last_us = 0;
-    // uint64_t now = time_us_64();
-    // if (now - last_us > 200000) {
-    //     pressed = true;
-    //     last_us = now;
-    // }
     pressed = true;
 }
 
@@ -51,9 +45,7 @@ void timer(void) {
             }
         }
 
-        uint64_t elapsed_us = running ? time_us_64() - t0 : 0;   // replaces the old elapsed_us line
-
-        // ...everything else in the loop stays exactly as it is
+        uint64_t elapsed_us = running ? time_us_64() - t0 : 0;
         uint32_t elapsed_s  = (uint32_t)(elapsed_us / 1000000u);
         uint32_t remaining  = elapsed_s >= START_SECONDS ? 0 : START_SECONDS - elapsed_s;
 
@@ -68,6 +60,7 @@ void timer(void) {
 
         // At zero, blink 00.00 twice a second
         bool visible = remaining > 0 || ((elapsed_us / 500000u) % 2 == 0);
+        // add some kind of visual/auditory signal for 10 seconds left
 
         for (uint d = 0; d < NUM_DIGITS; d++) {
             if (visible) {
@@ -75,6 +68,11 @@ void timer(void) {
                 if (d == 1) pattern |= DP_BIT;   // dot between minutes and seconds
                 gpio_put_masked(SEG_MASK, (uint32_t)pattern << SEG_BASE);
                 gpio_put(DIG_BASE + d, 1);       // transistor on
+                if (remaining == 0 && visible) { // blinks with the timer when display shows 00.00
+                    gpio_put(16, !gpio_get(16));
+                    // add more leds as necessary
+                    // can probably put the sound stuff here too? maybe irq
+                }
             }
             sleep_us(DIGIT_ON_US);
             gpio_put(DIG_BASE + d, 0);           // off before changing segments
@@ -89,6 +87,10 @@ int main(void) {
     gpio_init(20);
     gpio_set_dir(20, GPIO_IN);
     gpio_pull_up(20);
+
+    gpio_init(16);
+    gpio_set_dir(16, GPIO_OUT);
+    gpio_put(16, 0); // begin off
    
     gpio_set_irq_enabled_with_callback(20, GPIO_IRQ_EDGE_FALL, true, &gpio_callback);
     
