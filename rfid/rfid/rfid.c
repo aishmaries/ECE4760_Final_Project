@@ -27,9 +27,15 @@ void main() {
     PCD_Init(mfrc3, spi1, cs_pin_3);  
     sleep_ms(1000);
 
-    gpio_init(25);
-    gpio_set_dir(25, GPIO_OUT);
+    gpio_init(28);
+    gpio_set_dir(28, GPIO_OUT);
 
+    gpio_init(22);
+    gpio_set_dir(22, GPIO_OUT);
+
+
+    gpio_init(21);
+    gpio_set_dir(21, GPIO_OUT);
     
 
     while(1) {
@@ -80,7 +86,7 @@ void main() {
         
         if(memcmp(mfrc1->uid.uidByte, tag1, 4) == 0) {
             printf("Authentication Tag 1 Success\n\r");
-            gpio_put(25, 1);
+            gpio_put(21, 1);
             reader1 = 1;
         } else {
             printf("Authentication Tag 1 Failed\n\r");
@@ -88,7 +94,7 @@ void main() {
 
         if(memcmp(mfrc2->uid.uidByte, tag2, 4) == 0) {
             printf("Authentication Tag 2 Success\n\r");
-            gpio_put(25, 1);
+            gpio_put(22, 1);
             reader2 = 1;
         } else {
             printf("Authentication Tag 2 Failed\n\r");
@@ -96,7 +102,7 @@ void main() {
 
         if(memcmp(mfrc3->uid.uidByte, tag3, 4) == 0) {
             printf("Authentication Tag 3 Success\n\r");
-            gpio_put(25, 1);
+            gpio_put(28, 1);
             reader3 = 1;
         } else {
             printf("Authentication Tag 3 Failed\n\r");
