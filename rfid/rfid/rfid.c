@@ -90,6 +90,7 @@ void main() {
             reader1 = 1;
         } else {
             printf("Authentication Tag 1 Failed\n\r");
+            gpio_put(21, 0);
         }
 
         if(memcmp(mfrc2->uid.uidByte, tag2, 4) == 0) {
@@ -98,6 +99,7 @@ void main() {
             reader2 = 1;
         } else {
             printf("Authentication Tag 2 Failed\n\r");
+            gpio_put(22, 0);
         }
 
         if(memcmp(mfrc3->uid.uidByte, tag3, 4) == 0) {
@@ -106,6 +108,7 @@ void main() {
             reader3 = 1;
         } else {
             printf("Authentication Tag 3 Failed\n\r");
+            gpio_put(28, 0);
         }
 
     }
