@@ -62,3 +62,15 @@ target_link_libraries(rfid
 
 pico_add_extra_outputs(rfid)
 
+# ---- RFID module for the game (Wi-Fi + talks to the central) ----
+# Builds build/rfid_module.uf2 next to Aish's rfid.uf2 (rfid.c is unchanged).
+add_executable(rfid_module rfid_module.c MFRC522.c)
+target_include_directories(rfid_module PRIVATE ${CMAKE_CURRENT_LIST_DIR})   # protocol.h, wifi_config.h, lwipopts.h
+target_link_libraries(rfid_module
+        pico_stdlib
+        hardware_spi
+        pico_cyw43_arch_lwip_threadsafe_background
+)
+pico_enable_stdio_uart(rfid_module 0)
+pico_enable_stdio_usb(rfid_module 1)
+pico_add_extra_outputs(rfid_module)

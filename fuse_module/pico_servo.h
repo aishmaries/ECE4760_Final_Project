@@ -1,9 +1,7 @@
-/*
- * This file is part of the MicroPython project, http://micropython.org/
- *
+/**
  * The MIT License (MIT)
  *
- * Copyright (c) 2018-2019 Damien P. George
+ * Copyright (c) 2020 Markus Hintersteiner
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,28 +20,37 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- */
-#ifndef MICROPY_INCLUDED_LIB_NETUTILS_DHCPSERVER_H
-#define MICROPY_INCLUDED_LIB_NETUTILS_DHCPSERVER_H
+ * **/
 
-#include "lwip/ip_addr.h"
+#ifndef PICO_SERVO_H
+#define PICO_SERVO_H
 
-#define DHCPS_BASE_IP (16)
-#define DHCPS_MAX_IP (8)
+/**
+ * Enable Servo control.
+ * @param gpio_pin: the GPIO pin the servo is attached to
+ * 
+ * @return 0 if the operation was successful
+ * **/
+int
+servo_enable(const uint gpio_pin);
 
-typedef struct _dhcp_server_lease_t {
-    uint8_t mac[6];
-    uint16_t expiry;
-} dhcp_server_lease_t;
+/**
+ * Enable Servo control.
+ * @param gpio_pin: the GPIO pin the servo is attached to
+ * 
+ * @return 0 if the operation was successful
+ * **/
+int
+servo_disable(const uint gpio_pin);
+/**
+ * Sets the position of the servo using the the duty cycle of the PWM signal.
+ *
+ * @param gpio_pin: the GPIO pin the servo is attached to
+ * @param degree: the position in degree, a value within 0..180
+ *
+ * @return 0 if the operation was successful
+ * **/
+int
+servo_set_position(const uint gpio_pin, const uint16_t degree);
 
-typedef struct _dhcp_server_t {
-    ip_addr_t ip;
-    ip_addr_t nm;
-    dhcp_server_lease_t lease[DHCPS_MAX_IP];
-    struct udp_pcb *udp;
-} dhcp_server_t;
-
-void dhcp_server_init(dhcp_server_t *d, struct netif *nif, ip_addr_t *ip, ip_addr_t *nm);
-void dhcp_server_deinit(dhcp_server_t *d);
-
-#endif // MICROPY_INCLUDED_LIB_NETUTILS_DHCPSERVER_H
+#endif

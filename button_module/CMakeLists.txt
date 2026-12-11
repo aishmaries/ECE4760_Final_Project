@@ -35,9 +35,9 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(button_module button_module.c )
+add_executable(button_module button.c )
 
-pico_set_program_name(button_module "button_module")
+pico_set_program_name(button_module "button")
 pico_set_program_version(button_module "0.1")
 
 # Modify the below lines to enable/disable output over UART/USB
@@ -45,13 +45,17 @@ pico_enable_stdio_uart(button_module 0)
 pico_enable_stdio_usb(button_module 1)
 
 # Add the standard library to the build
+# pico_cyw43_arch_lwip_threadsafe_background: Wi-Fi + network stack in the background
+# pico_rand: random bird and random start time
 target_link_libraries(button_module
         pico_stdlib
+        pico_rand
+        pico_cyw43_arch_lwip_threadsafe_background
         pico_bootsel_via_double_reset)
 
 # Add the standard include files to the build
 target_include_directories(button_module PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}
+        ${CMAKE_CURRENT_LIST_DIR}   # protocol.h, wifi_config.h, lwipopts.h
 )
 
 pico_add_extra_outputs(button_module)

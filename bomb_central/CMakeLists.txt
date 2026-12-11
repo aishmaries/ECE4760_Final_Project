@@ -1,4 +1,13 @@
+# Generated Cmake Pico project file
+
 cmake_minimum_required(VERSION 3.13)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Initialise pico_sdk from installed location
+# (note this can come from environment, CMake cache etc)
 
 # == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
 if(WIN32)
@@ -14,37 +23,46 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
+set(PICO_BOARD pico_w CACHE STRING "Board type")
 
-# Build for the Pico W (RP2040 + wireless)
-set(PICO_BOARD pico_w)
-set(PICO_PLATFORM rp2040)
-
+# Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(bomb_central C CXX ASM)
-set(CMAKE_C_STANDARD 11)
+project(timer_integrated C CXX ASM)
 
+# Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
-add_executable(central
-    central.c
-    dhcpserver/dhcpserver.c
+# Add executable. Default name is the project name, version 0.1
+
+add_executable(timer_integrated timer_integrated.c )
+
+pico_set_program_name(timer_integrated "timer_integrated")
+pico_set_program_version(timer_integrated "0.1")
+
+# Modify the below lines to enable/disable output over UART/USB
+pico_enable_stdio_uart(timer_integrated 0)
+pico_enable_stdio_usb(timer_integrated 1) # changed to 
+
+# Add the standard library to the build
+target_link_libraries(timer_integrated
+        pico_stdlib
+        pico_rand
+        pico_multicore
+        hardware_spi
+        pico_cyw43_arch_lwip_threadsafe_background   # Wi-Fi + network stack (same as morse_module)
+        pico_bootsel_via_double_reset)
+
+# Add the standard include files to the build
+target_include_directories(timer_integrated PRIVATE
+        ${CMAKE_CURRENT_LIST_DIR}
 )
 
-target_include_directories(central PRIVATE
-    ${CMAKE_CURRENT_LIST_DIR}              # protocol.h, lwipopts.h
-    ${CMAKE_CURRENT_LIST_DIR}/dhcpserver
+pico_add_extra_outputs(timer_integrated)
+
+# can flash without bootsel
+add_custom_target(flash
+    COMMAND picotool load -fx $<TARGET_FILE:timer_integrated>
+    DEPENDS timer_integrated
 )
 
-# threadsafe_background: the Wi-Fi chip is serviced automatically in the
-# background, so it doesn't interfere with protothreads or your own loops.
-target_link_libraries(central
-    pico_stdlib
-    pico_cyw43_arch_lwip_threadsafe_background
-    pico_bootsel_via_double_reset
-)
-
-pico_enable_stdio_usb(central 1)
-pico_enable_stdio_uart(central 0)
-
-pico_add_extra_outputs(central)
